@@ -1,0 +1,48 @@
+{
+  "protocol": "upstream-public-native-v3",
+  "selection_prompt_commit": "4d6dfff869f198f282e4b0e8cf6d429c23dc9fce",
+  "adm_inference_commit": "134f064d867170eb833f6ab0f668a1b05050c031",
+  "selection_builder_sha256": "043ab7e98127f07ccd76b0eb736837f8a089c1328fa211c4ca4c20d771a7751c",
+  "integration_sha256": "657f71c7e78183f5057529b7297f83d349d4522b08a2079d69459ad697ea9840",
+  "contract": {
+    "candidates": 5,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": -1,
+    "response_tokens": 1024,
+    "candidate_context": "full reasoning and action",
+    "selection_history": 5,
+    "scalar_history": 8,
+    "teacher": "GPT-6.1 Sol Chat Completions 2048, no temperature/reasoning_effort/schema override",
+    "selection_parser": "exact selection JSON regex; one first-candidate fallback, excluded from labels",
+    "training": "LoRA32 alpha64 dropout0.05, frozen vision/projector; SFT2 epochs1e-4; BT1epoch5e-5; 8192 cutoff; 262144 pixels; batch2x8",
+    "internal_split": "upstream draw/pair seed42 2%; not task-disjoint",
+    "pilot_split": "Fixed 10% task/product-group reserve of native training split; no official dev/test tasks",
+    "pilot_strategies": [
+      "greedy",
+      "sample",
+      "random5",
+      "gpt5"
+    ],
+    "pilot_seeds": [
+      42,
+      43,
+      44
+    ],
+    "serving": "vLLM 0.28 default compilation/CUDA graphs; native 262144 context; max16seq; native multimodal pixel settings unchanged",
+    "actor_prompt_version": "native-alfworld-move-v1",
+    "native_alfworld_place_action": "move {object} to {receptacle}; current official TextWorld grammar and THOR native admissible template"
+  },
+  "explicit_extensions": [
+    "Native text/feedback inserted before screenshot slot; preserve all actual native images, no placeholder image for text tasks.",
+    "Native action grammar and raw Qwen actors replace browser tool calls and web-specialized actor; no outcome scoring changes.",
+    "For newly collected data, public no-CoT inference builder is shared between teacher, training and inference; not the unreleased historical explain-then-JSON builder.",
+    "New Qwen3.5 reward model uses matching qwen3_5 template with non-thinking selection output; not a claim that old OpenWebRL checkpoints are Qwen3.5.",
+    "User selected gpt-6.1-sol on 2026-10-05 as the latest Sol teacher; historical GPT-5.5 and GPT-6 Astra runs remain separate. No dated Sol 6.1 snapshot is exposed; requested and returned model IDs plus timestamps are recorded.",
+    "Serving performance version v3-sol-graph: frozen graph execution for all conditions. Earlier Eager smoke is retained separately and excluded from this version.",
+    "Serving context version v3-sol-graph-262k: all three actor checkpoints advertise native max_position_embeddings=262144. Restore this full capacity without context truncation or RoPE changes. The prior 131072 serving cap failed on WebShop step 75 and is retained as diagnostic only. Candidate output remains capped at 1024 tokens.",
+    "Actor grammar correction v3-sol-nativecmd: replace legacy put in/on examples with native move to, without rewriting, repairing or resampling generated actions. Prior ALFWorld prompt-grammar results are diagnostic only. The corrected command was replayed at the failed TextWorld state and completed the native task successfully."
+  ],
+  "legacy_runs": "v2 data rejected by v3 training; old results preserved separately",
+  "validation_status": "56 CPU tests passed, including official TextWorld grammar/THOR parser and actor prompt hashes; corrected placement command also passed a native TextWorld reward=1 replay."
+}

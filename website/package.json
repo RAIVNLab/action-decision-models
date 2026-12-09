@@ -1,0 +1,13 @@
+{
+  "name": "adm-research-website",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check dist/app.js && node --check dist/data.js && node --check dist/figures.js && node --check dist/vectors.js",
+    "build:figure2": "python3 scripts/build-figure2.py",
+    "build:figures": "python3 scripts/build-vector-figures.py && python3 scripts/build-figure2.py"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

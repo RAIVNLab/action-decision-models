@@ -1,0 +1,81 @@
+# User selected TextWorld and WebShop iterative selector training, 2026-10-14.
+# The seed-42 inference snapshot remains immutable.
+study_id: v5-sol-iterative-text-web-1024-seed42
+data_plan_status: confirmed
+protocol: selection-sft-then-index-dpo-v1
+base_experiment: configs/experiment.yaml
+artifact_root: ${ADM_ARTIFACTS}/iterative-arm
+asset_root: ${ADM_ASSETS}
+actor: qwen35
+student_model: ${ADM_QWEN35_MODEL}
+student_model_id: Qwen/Qwen3.5-4B
+student_revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+llamafactory_commit: ce9dc9e072f80fa3abe0989d4ab90da25f083438
+benchmarks: [alfworld_text, webshop]
+student_scope: joint-balanced-two-environment
+seed: 42
+rounds: [0, 1, 2]
+initial_states_per_environment: 1500
+refresh_states_per_environment: 750
+development_states_per_environment: 150
+maximum_states_per_task: 10
+maximum_collection_tasks_per_environment: 600
+development_group_modulus: 10
+development_group_bucket: 1
+# Image-expanded tokens are counted before admission. Never silently truncate.
+# Increased from 8192 to accommodate all native WebShop images.
+training_cutoff_len: 32768
+selector_context_tokens: 32768
+max_pairs_per_state: 2
+replay_fraction: 0.30
+training:
+  template: qwen3_5
+  enable_thinking: false
+  finetuning_type: lora
+  lora_target: all
+  lora_rank: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  freeze_vision_tower: true
+  freeze_multi_modal_projector: true
+  image_max_pixels: 262144
+  image_min_pixels: 65536
+  bf16: true
+  gradient_checkpointing: true
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  per_device_eval_batch_size: 1
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  logging_steps: 5
+  save_steps: 50
+  save_total_limit: 2
+  save_only_model: false
+  report_to: none
+  dataloader_num_workers: 0
+  preprocessing_num_workers: 1
+  overwrite_cache: false
+  eval_strategy: epoch
+  save_strategy: steps
+  do_train: true
+  do_eval: true
+  seed: 42
+initial_sft:
+  learning_rate: 0.0001
+  num_train_epochs: 2
+refresh_dpo:
+  learning_rate: 0.00001
+  num_train_epochs: 1
+  pref_beta: 0.1
+  pref_loss: sigmoid
+  pref_ftx: 0.0
+refresh_sft_control:
+  learning_rate: 0.00001
+  num_train_epochs: 1
+# The fixed SFT checkpoint is the DPO reference for both refresh rounds.
+dpo_reference: round0_sft
+candidate_sampling: unchanged-v3-native-1024
+official_test_evaluation: false
+extra_execution_seeds: []
+evaluation_tasks_per_environment: 50
+evaluation_split: pilot

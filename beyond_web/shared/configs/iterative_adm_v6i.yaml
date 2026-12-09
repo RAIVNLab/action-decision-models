@@ -1,0 +1,108 @@
+study_id: v6i-webshop30-text50-1024-seed42
+data_plan_status: confirmed
+protocol: one-round-selection-comparison-exact-token-collection-v1
+base_experiment: configs/experiment-webshop30.yaml
+artifact_root: ${ADM_ARTIFACTS}/iterative-arm
+asset_root: ${ADM_ASSETS}
+actor: qwen35
+student_model: ${ADM_QWEN35_MODEL}
+student_model_id: Qwen/Qwen3.5-4B
+student_revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+llamafactory_commit: ce9dc9e072f80fa3abe0989d4ab90da25f083438
+benchmarks:
+- alfworld_text
+- webshop
+student_scope: separate-environment-datasets
+seed: 42
+rounds:
+- 0
+initial_states_per_environment: 5000
+refresh_states_per_environment: 2500
+development_states_per_environment: 500
+maximum_states_per_task: 10
+maximum_collection_tasks_per_environment: 100000
+development_group_modulus: 10
+development_group_bucket: 1
+training_cutoff_len: 32768
+selector_context_tokens: 32768
+max_pairs_per_state: 2
+replay_fraction: 0.3
+training:
+  template: qwen3_5
+  enable_thinking: false
+  finetuning_type: lora
+  lora_target: all
+  lora_rank: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  freeze_vision_tower: true
+  freeze_multi_modal_projector: true
+  image_max_pixels: 262144
+  image_min_pixels: 65536
+  bf16: true
+  gradient_checkpointing: true
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  per_device_eval_batch_size: 1
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  logging_steps: 5
+  save_steps: 50
+  save_total_limit: 2
+  save_only_model: false
+  report_to: none
+  dataloader_num_workers: 0
+  preprocessing_num_workers: 1
+  overwrite_cache: false
+  eval_strategy: epoch
+  save_strategy: steps
+  do_train: true
+  do_eval: true
+  seed: 42
+initial_sft:
+  learning_rate: 0.0001
+  num_train_epochs: 2
+refresh_dpo:
+  learning_rate: 1.0e-05
+  num_train_epochs: 1
+  pref_beta: 0.1
+  pref_loss: sigmoid
+  pref_ftx: 0.0
+refresh_sft_control:
+  learning_rate: 1.0e-05
+  num_train_epochs: 1
+dpo_reference: round0_sft
+candidate_sampling: unchanged-v3-native-1024
+official_test_evaluation: false
+extra_execution_seeds: []
+evaluation_tasks_per_environment: 50
+evaluation_split: pilot
+autonomous_rounds:
+- 0
+autonomous_training: false
+collection_admission: native-parseable-content-state-v1
+collection_milestones:
+- 250
+- 2500
+- 5000
+collection_batch_states: 500
+collection_gpu_seconds: 23400
+collection_no_new_episode_margin: 2400
+collection_max_no_progress_audits: 3
+collection_context_review_minimum: 100
+collection_context_review_fraction: 0.25
+collection_artifact_limit_gib: 20
+source_study_id: v6h-bounded-startup-text-web-1024-seed42
+image_transport_policy: same-url-four-attempts-backoff-2-4-8-v1
+recovery_policy: import-completed-episodes-and-reset-incomplete-tasks
+collection_autocontinue: true
+prefix_audit_policy: every-sample-prefix-and-native-pixels-v3
+image_processing_policy: native-qwen-single-resize-v1
+actor_token_logging: vllm-exact-ids-v1
+native_empty_image_policy: explicit-unavailable-empty-native-src-v1
+server_startup_timeout_seconds: 900
+server_startup_stall_seconds: 600
+source_horizon_migration:
+  webshop:
+    from: 100
+    to: 30

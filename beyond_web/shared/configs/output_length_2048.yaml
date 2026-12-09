@@ -1,0 +1,13 @@
+# Bounded diagnostic only; does not authorize training-data collection.
+study_id: v4-sol-nativecmd-output2048-diagnostic10
+base_experiment: configs/experiment.yaml
+source_tag: pilot-v3-sol-nativecmd
+output_storage: ${ADM_ARTIFACTS}/output-length
+actor: qwen35
+benchmarks: [alfworld_text, webshop]
+strategies: [greedy, gpt5]
+seed: 42
+tasks_per_environment: 10
+actor_max_tokens: 2048
+task_selection: fixed_prefix_of_original_pilot
+automatic_expansion: false

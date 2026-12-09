@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.local.env
+runtime.local.env
+logs/
+runs/
+outputs/
+web/runtime/
+web/checkpoints/
+beyond_web/alfworld/gigpo/download-complete.json
+/data/
+/actor_improvement/offline_preference/data/

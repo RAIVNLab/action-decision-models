@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adm-text-envs"
+version = "0.2.0"
+description = "ADM harness for ALFWorld and WebShop: environments, source-cohort collection, selector training and evaluation"
+readme = "README.md"
+requires-python = ">=3.9,<3.13"
+dependencies = ["requests==2.32.5", "urllib3==1.26.20", "PyYAML==6.0.3", "Pillow==11.3.0", "numpy==1.26.4", "beautifulsoup4==4.15.0"]
+
+[project.optional-dependencies]
+download = ["huggingface_hub>=0.36,<1"]
+
+[project.scripts]
+adm = "adm_text_envs.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["adm_text_envs*"]
+exclude = ["vendor*", "artifacts*"]

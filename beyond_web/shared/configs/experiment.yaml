@@ -1,0 +1,51 @@
+protocol_version: 3
+actor_prompt_version: native-alfworld-move-v1
+run_tag_suffix: v3-sol-nativecmd
+inference_execution_mode: graph
+actor_context_tokens: 262144
+storage: ${ADM_ASSETS}
+teacher_model: gpt-6.1-sol
+teacher_max_output_tokens: 2048
+candidate_count: 5
+temperature: 0.7
+top_p: 0.9
+top_k: -1
+actor_max_tokens: 1024
+enable_thinking: true
+seeds: [42, 43, 44]
+strategies: [greedy, sample, random5, gpt5]
+smoke_tasks: 5
+pilot_tasks: 50
+# User requested no hard API spending cap; report estimates and actual usage.
+api_budget_usd: null
+pricing_usd_per_million:
+  input: 2.0
+  cached_input: 0.1
+  cache_write: 2.5
+  output: 10.0
+  long_context_threshold: 272000
+  long_context_input_multiplier: 2.0
+  long_context_output_multiplier: 1.5
+pricing_source: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+models:
+  qwen3_text:
+    id: Qwen/Qwen3-4B-Instruct-2507
+    vision: false
+  qwen3_vl:
+    id: Qwen/Qwen3-VL-4B-Instruct
+    vision: true
+  qwen35:
+    id: Qwen/Qwen3.5-4B
+    path: ${ADM_QWEN35_MODEL}
+    vision: true
+benchmarks:
+  alfworld_text:
+    actors: [qwen3_text, qwen35]
+    max_steps: 50
+    eval_splits: [valid_seen, valid_unseen]
+  webshop:
+    actors: [qwen3_vl, qwen35]
+    max_steps: 100
+    num_products: null
+    human_goals: true
+    eval_splits: [test]

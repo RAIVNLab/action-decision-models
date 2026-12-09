@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adm-webshop"
+version = "0.2.0"
+description = "WebShop with the frozen GiGPO actor: Greedy / Sol-of-five evaluation, ADM training, full-catalog indexing"
+requires-python = ">=3.9,<3.13"
+# Requires the shared core: pip install -e ../shared
+
+[tool.setuptools.packages.find]
+include = ["adm_webshop*"]

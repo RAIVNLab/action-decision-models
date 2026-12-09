@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#4b2e83">
+  <meta name="description" content="Action Decision Models for Computer Use: train with short privileged lookahead, decide in the present.">
+  <title>Action Decision Models for Computer Use</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="vectors.js" defer></script>
+  <script src="figures.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to post</a>
+  <div class="reading-progress" aria-hidden="true"><span id="progress"></span></div>
+
+  <header class="masthead">
+    <a class="brand" href="#overview"><span class="brandmark">ADM</span><span>Action Decision Models</span></a>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <nav aria-label="Post sections">
+        <a href="#overview" aria-current="location"><span>00</span>Overview</a>
+        <a href="#results"><span>01</span>Main results</a>
+        <a href="#evaluation"><span>02</span>Why lookahead?</a>
+        <a href="#efficiency"><span>03</span>Efficiency</a>
+        <a href="#actor"><span>04</span>Better actors</a>
+      </nav>
+      <div class="aside-bottom">
+        <span class="color-key"><i class="dot-purple"></i> Learned ADM</span>
+        <span class="color-key"><i class="dot-salmon"></i> Lookahead</span>
+        <span class="color-key"><i class="dot-blue"></i> Held-out eval</span>
+        <span class="color-key"><i class="dot-mint"></i> API / env</span>
+      </div>
+    </aside>
+
+    <main>
+      <!-- =================================================================
+           00 · OPENING
+      ================================================================== -->
+      <section class="hero" id="overview">
+        <h1>Action Decision Models<span class="title-subline">for Computer Use</span></h1>
+
+        <div class="authors">
+          <span>Zixian Ma<sup>1</sup></span> · <span>Piotr Teterwak<sup>2</sup></span> · <span>David An<sup>1</sup></span> · <span>Jiayuan Yan<sup>1</sup></span> · <span>Qijia He<sup>1</sup></span> · <span>Xunmei Liu<sup>1</sup></span><br>
+          <span>Arijit Ray<sup>2</sup></span> · <span>Shaoxuan Li<sup>1</sup></span> · <span>Linxin Song<sup>3</sup></span> · <span>Bryan A. Plummer<sup>2</sup></span> · <span>Kate Saenko<sup>2</sup></span> · <span>Zihan Wang<sup>4</sup></span> · <span>Jason Ren<sup>5</sup></span> · <span>Ranjay Krishna<sup>1</sup></span>
+        </div>
+        <p class="affiliations">
+          <span><sup>1</sup> University of Washington</span>
+          <span><sup>2</sup> Boston University</span>
+          <span><sup>3</sup> University of Southern California</span>
+          <span><sup>4</sup> 2077AI</span>
+          <span><sup>5</sup> Allen Institute for AI</span>
+        </p>
+
+        <div class="resource-links" aria-label="Research resources">
+          <a href="https://arxiv.org/pdf/2612.11711v1">Paper ↗</a>
+          <a href="https://github.com/RAIVNLab/action-decision-models">Code ↗</a>
+          <a href="https://huggingface.co/collections/zixianma/action-decision-models">Models and Data ↗</a>
+        </div>
+
+        <div class="lead-quote">
+          A computer-use agent can generate several plausible actions and still choose one that leads
+          to a dead end. <strong>Action Decision Models</strong> learn to compare those actions from a
+          teacher that examines their short-term consequences. Once trained, they select an action
+          using the current context and candidates, without running future rollouts.
+        </div>
+
+
+
+        <figure class="vector-figure reveal" data-vector="overview" data-autoplay="" data-reveal="vector-overview">
+          <div class="vector-mount"></div>
+          <noscript><img src="assets/vector/overview.svg" alt="Action Decision Models overview" style="width:100%;height:auto"></noscript>
+        </figure>
+
+        <p class="actor-key"><strong>SFT-4B</strong> and <strong>RL-8B</strong> are the supervised 4B and RL-trained 8B actors from <a href="https://arxiv.org/abs/2606.02031">OpenWebRL (Yang et al., 2026)</a>, respectively.</p>
+      </section>
+
+      <!-- =================================================================
+           01 · MAIN RESULTS
+      ================================================================== -->
+      <section id="results">
+        <div class="section-heading">
+          <span class="section-number">01</span>
+          <h2>Better decisions across web, desktop, and household tasks</h2>
+        </div>
+
+        <div class="prose">
+          <p>
+            Across 1,045 live web tasks, choosing among five SFT-4B proposals with
+            <strong>ADM-4B</strong> lifts mean success by <strong>+5.8% locally</strong> and
+            <strong>+7.2% in stealth browsers</strong> (<strong>+9.9% on WebVoyager</strong>)—beating
+            majority voting (+0.6%) and the tested open PRM and world-model baselines, and lifting
+            <strong>RL-8B to 80.0% on WebVoyager in stealth browsers</strong> (68.6% mixed-setting mean).
+          </p>
+        </div>
+
+        <figure class="reveal" data-reveal="web" data-chart="web" data-view="both">
+          <div class="quiet-tabs" role="group" aria-label="Web result views">
+            <button type="button" data-web-tab="both" aria-pressed="true">SFT-4B: Local &amp; Stealth</button>
+            <button type="button" data-web-tab="rl8b" aria-pressed="false">RL-8B</button>
+            <button type="button" data-web-tab="selectors" aria-pressed="false">vs. PRMs &amp; Selectors</button>
+            <button type="button" data-web-tab="matched" aria-pressed="false">Matched GPT-4o</button>
+          </div>
+          <div class="chart-legend"></div>
+          <div class="web-stage"></div>
+          <figcaption><p class="chart-note"></p></figcaption>
+        </figure>
+
+        <h3 class="subheading" id="beyond-web">Beyond the browser</h3>
+        <div class="prose">
+          <p>
+            Trained per environment, ADM-4B reaches <strong>60.1% (+4.4%) on OSWorld-Verified</strong>,
+            lifts Qwen3.5-4B by <strong>+24.6% on ALFWorld</strong> and <strong>+8.2% on WebShop</strong>,
+            and pushes RL-trained GiGPO to <strong>93.3% (+5.2%)</strong> on ALFWorld.
+          </p>
+        </div>
+
+        <figure class="reveal" data-reveal="transfer" data-chart="transfer" data-view="all">
+          <div class="quiet-tabs" role="group" aria-label="Environment filter">
+            <button type="button" data-chart-tab="all" aria-pressed="true">All environments</button>
+            <button type="button" data-chart-tab="qwen" aria-pressed="false">Qwen actors</button>
+            <button type="button" data-chart-tab="gigpo" aria-pressed="false">GiGPO RL actors</button>
+          </div>
+          <div class="chart-legend"></div>
+          <div class="plot-scroll"></div>
+          <figcaption><p class="chart-note"></p></figcaption>
+        </figure>
+
+        <h3 class="subheading" id="scaling">API test-time scaling</h3>
+        <div class="prose">
+          <p>
+            Using GPT-6 Luna to choose among candidate actions extends the Pareto frontier past
+            single-call scaling across API cost, browser steps, and latency.
+          </p>
+        </div>
+
+        <figure class="vector-figure reveal" data-vector="api-scaling" data-reveal="vector-api-scaling">
+          <div class="vector-mount"></div>
+          <noscript><img src="assets/vector/api-scaling.svg" alt="API test-time scaling frontier" style="width:100%;height:auto"></noscript>
+        </figure>
+      </section>
+
+      <!-- =================================================================
+           02 · ACTION EVALUATION (SIMPLIFIED + ANIMATED FIGURE 2)
+      ================================================================== -->
+      <section id="evaluation">
+        <div class="section-heading">
+          <span class="section-number">02</span>
+          <h2>Why lookahead?</h2>
+        </div>
+
+        <div class="prose">
+          <p>An action can look plausible now and still lead to a dead end. Short continuations give the teacher evidence about what happens next.</p>
+        </div>
+
+        <div class="prose method-explanation">
+          <p>A frozen actor proposes candidate actions. A teacher compares their short continuations
+            and selects one. We train the ADM with cross-entropy to predict that choice from the
+            current context and candidates. <strong>Only the teacher sees the futures; the deployed
+            ADM needs no rollouts.</strong></p>
+        </div>
+
+        <h3 class="subheading">Do those choices lead to success?</h3>
+        <div class="prose">
+          <p>
+            In the controlled experiment, each action has eight complete continuations. The oracle
+            chooses the action with the highest success estimate from rollouts 1–3. Rollouts 4–8
+            score each method’s selected action, excluding invalid outcomes.
+          </p>
+        </div>
+
+        <figure class="figure2-block reveal" id="figure2-explainer" data-reveal="figure2-remade" data-f2-mode="all">
+          <div class="quiet-tabs" role="group" aria-label="Explore Figure 2">
+            <button type="button" data-f2-btn="all" aria-pressed="true">Complete view</button>
+            <button type="button" data-f2-btn="pre-exec" aria-pressed="false">Pre-execution</button>
+            <button type="button" data-f2-btn="oracle" aria-pressed="false">Outcome Oracle</button>
+            <button type="button" data-f2-btn="lookahead" aria-pressed="false">Lookahead (H=4)</button>
+            <button type="button" data-f2-btn="student" aria-pressed="false">Student ADM</button>
+            <button type="button" class="tab-replay" id="f2-replay" aria-label="Replay Figure 2 animation">Replay ↺</button>
+          </div>
+          <div class="figure-frame">
+            <div class="figure2-window">
+              <!-- FIGURE2_START -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 504" class="figure2-remade" role="img" aria-label="Five candidate actions compared under Pre-execution, Outcome Oracle, Lookahead H=4, and Student ADM.">
+<defs>
+<marker id="f2-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#654fa1"/></marker>
+<marker id="f2-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#be5138"/></marker>
+<marker id="f2-aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#8e6210"/></marker>
+<marker id="f2-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#6d677a"/></marker>
+<marker id="f2-ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#3b6ea5"/></marker>
+</defs>
+<rect x="0" y="0" width="840" height="504" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<g class="f2-stage" data-f2-stage="1" data-f2-part="shared-present" style="--f2-delay:0ms">
+<text x="52" y="24" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#244973" text-anchor="middle">Present</text>
+<rect x="14" y="104" width="76" height="86" rx="9" fill="#eef4fb" stroke="#3b6ea5" stroke-width="1.6"/>
+<rect x="22" y="113" width="60" height="10" rx="2.5" fill="#d4e4f5" stroke="none" stroke-width="1"/>
+<rect x="24" y="130" width="40" height="4.5" rx="2" fill="#3b6ea5" stroke="none" stroke-width="1"/>
+<rect x="24" y="139" width="54" height="3.5" rx="1.5" fill="#9cbde0" stroke="none" stroke-width="1"/>
+<rect x="24" y="147" width="44" height="3.5" rx="1.5" fill="#9cbde0" stroke="none" stroke-width="1"/>
+<text x="52.0" y="176" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="15" font-weight="700" fill="#244973" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t</tspan><tspan dy="-3">&#8203;</tspan></text>
+<text x="159.0" y="24" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#4b2e83" text-anchor="middle">5 actions</text>
+<path d="M90,147.0 C109.0,147.0 109.0,75.0 128,75.0" fill="none" stroke="#b3a5cd" stroke-width="1.15" marker-end="url(#f2-ap)"/>
+<rect x="132" y="62" width="54" height="26" rx="6" fill="#f1ebf9" stroke="#c5b4e3" stroke-width="1.1"/>
+<text x="159.0" y="79.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<path d="M90,147.0 C109.0,147.0 109.0,111.0 128,111.0" fill="none" stroke="#b3a5cd" stroke-width="1.15" marker-end="url(#f2-ap)"/>
+<rect x="132" y="98" width="54" height="26" rx="6" fill="#f1ebf9" stroke="#c5b4e3" stroke-width="1.1"/>
+<text x="159.0" y="115.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">2</tspan><tspan dy="-3">&#8203;</tspan></text>
+<path d="M90,147.0 C109.0,147.0 109.0,147.0 128,147.0" fill="none" stroke="#654fa1" stroke-width="1.7" marker-end="url(#f2-ap)"/>
+<rect x="132" y="134" width="54" height="26" rx="6" fill="#e4d8f7" stroke="#4b2e83" stroke-width="1.7"/>
+<text x="159.0" y="151.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<path d="M90,147.0 C109.0,147.0 109.0,183.0 128,183.0" fill="none" stroke="#b3a5cd" stroke-width="1.15" marker-end="url(#f2-ap)"/>
+<rect x="132" y="170" width="54" height="26" rx="6" fill="#f1ebf9" stroke="#c5b4e3" stroke-width="1.1"/>
+<text x="159.0" y="187.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">4</tspan><tspan dy="-3">&#8203;</tspan></text>
+<path d="M90,147.0 C109.0,147.0 109.0,219.0 128,219.0" fill="none" stroke="#b3a5cd" stroke-width="1.15" marker-end="url(#f2-ap)"/>
+<rect x="132" y="206" width="54" height="26" rx="6" fill="#f1ebf9" stroke="#c5b4e3" stroke-width="1.1"/>
+<text x="159.0" y="223.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">5</tspan><tspan dy="-3">&#8203;</tspan></text>
+</g>
+<g class="f2-stage" data-f2-stage="2" data-f2-part="lookahead-prefix" style="--f2-delay:700ms">
+<rect x="214" y="10" width="304" height="236" rx="10" fill="#fdf3f0" stroke="#e67c63" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="366.0" y="30" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#be5138" text-anchor="middle">Lookahead (H = 4)</text>
+<text x="366.0" y="46" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#9f5a4a" text-anchor="middle">no final outcome</text>
+<line x1="186" y1="75.0" x2="228" y2="75.0" stroke="#be5138" stroke-width="1.2" marker-end="url(#f2-as)"/>
+<rect x="232" y="63" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="258.0" y="79" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="284" y1="75.0" x2="298" y2="75.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="302" y="63" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="328.0" y="79" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+2</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="354" y1="75.0" x2="368" y2="75.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="372" y="63" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="398.0" y="79" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="424" y1="75.0" x2="438" y2="75.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="442" y="63" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="468.0" y="79" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+4</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="186" y1="111.0" x2="228" y2="111.0" stroke="#be5138" stroke-width="1.2" marker-end="url(#f2-as)"/>
+<rect x="232" y="99" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="258.0" y="115" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="284" y1="111.0" x2="298" y2="111.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="302" y="99" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="328.0" y="115" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+2</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="354" y1="111.0" x2="368" y2="111.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="372" y="99" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="398.0" y="115" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="424" y1="111.0" x2="438" y2="111.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="442" y="99" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="468.0" y="115" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+4</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="186" y1="147.0" x2="228" y2="147.0" stroke="#be5138" stroke-width="1.2" marker-end="url(#f2-as)"/>
+<rect x="232" y="135" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="258.0" y="151" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="284" y1="147.0" x2="298" y2="147.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="302" y="135" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="328.0" y="151" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+2</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="354" y1="147.0" x2="368" y2="147.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="372" y="135" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="398.0" y="151" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="424" y1="147.0" x2="438" y2="147.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="442" y="135" width="52" height="24" rx="5" fill="#dce9f8" stroke="#3b6ea5" stroke-width="1.6"/>
+<text x="468.0" y="151" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="700" fill="#244973" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+4</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="186" y1="183.0" x2="228" y2="183.0" stroke="#be5138" stroke-width="1.2" marker-end="url(#f2-as)"/>
+<rect x="232" y="171" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="258.0" y="187" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="284" y1="183.0" x2="298" y2="183.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="302" y="171" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="328.0" y="187" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+2</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="354" y1="183.0" x2="368" y2="183.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="372" y="171" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="398.0" y="187" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="424" y1="183.0" x2="438" y2="183.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="442" y="171" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="468.0" y="187" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+4</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="186" y1="219.0" x2="228" y2="219.0" stroke="#be5138" stroke-width="1.2" marker-end="url(#f2-as)"/>
+<rect x="232" y="207" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="258.0" y="223" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="284" y1="219.0" x2="298" y2="219.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="302" y="207" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="328.0" y="223" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+2</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="354" y1="219.0" x2="368" y2="219.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="372" y="207" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="398.0" y="223" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="424" y1="219.0" x2="438" y2="219.0" stroke="#be5138" stroke-width="1.15" marker-end="url(#f2-as)"/>
+<rect x="442" y="207" width="52" height="24" rx="5" fill="#ffffff" stroke="#e67c63" stroke-width="1.15"/>
+<text x="468.0" y="223" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#201e2a" text-anchor="middle"><tspan font-style="italic">s</tspan><tspan dy="3" font-size="74%">t+4</tspan><tspan dy="-3">&#8203;</tspan></text>
+</g>
+<g class="f2-stage" data-f2-stage="3" data-f2-part="oracle-rollouts" style="--f2-delay:1500ms">
+<rect x="546" y="10" width="278" height="236" rx="10" fill="#fbf5df" stroke="none" stroke-width="1"/>
+<text x="685.0" y="30" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#8e6210" text-anchor="middle">Full rollouts</text>
+<text x="685.0" y="46" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#8a6c27" text-anchor="middle">Label rollouts 1–3</text>
+<line x1="518" y1="75.0" x2="618" y2="75.0" stroke="#8e6210" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#f2-aa)"/>
+<rect x="626" y="62" width="178" height="26" rx="6" fill="#ffffff" stroke="#e3d5a5" stroke-width="1.1"/>
+<circle cx="650" cy="75.0" r="4.6" fill="#ffffff" stroke="#6d677a" stroke-width="1.5"/>
+<text x="670" y="79.8" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#6d677a" text-anchor="start">66.7%</text>
+<line x1="518" y1="111.0" x2="618" y2="111.0" stroke="#8e6210" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#f2-aa)"/>
+<rect x="626" y="98" width="178" height="26" rx="6" fill="#ffffff" stroke="#e3d5a5" stroke-width="1.1"/>
+<circle cx="650" cy="111.0" r="4.6" fill="#ffffff" stroke="#6d677a" stroke-width="1.5"/>
+<text x="670" y="115.8" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#6d677a" text-anchor="start">33.3%</text>
+<line x1="518" y1="147.0" x2="618" y2="147.0" stroke="#8e6210" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#f2-aa)"/>
+<rect x="626" y="134" width="178" height="26" rx="6" fill="#dce9f8" stroke="#3b6ea5" stroke-width="1.4"/>
+<circle cx="650" cy="147.0" r="5.2" fill="#3b6ea5"/>
+<text x="670" y="151.8" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#244973" text-anchor="start">100%</text>
+<line x1="518" y1="183.0" x2="618" y2="183.0" stroke="#8e6210" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#f2-aa)"/>
+<rect x="626" y="170" width="178" height="26" rx="6" fill="#ffffff" stroke="#e3d5a5" stroke-width="1.1"/>
+<circle cx="650" cy="183.0" r="4.6" fill="#ffffff" stroke="#6d677a" stroke-width="1.5"/>
+<text x="670" y="187.8" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#6d677a" text-anchor="start">0%</text>
+<line x1="518" y1="219.0" x2="618" y2="219.0" stroke="#8e6210" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#f2-aa)"/>
+<rect x="626" y="206" width="178" height="26" rx="6" fill="#ffffff" stroke="#e3d5a5" stroke-width="1.1"/>
+<circle cx="650" cy="219.0" r="4.6" fill="#ffffff" stroke="#6d677a" stroke-width="1.5"/>
+<text x="670" y="223.8" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#6d677a" text-anchor="start">33.3%</text>
+</g>
+<line x1="14" y1="266" x2="826" y2="266" stroke="#e7e2ee" stroke-width="1"/>
+<text x="752" y="287" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="700" fill="#244973" text-anchor="middle">Held-out</text>
+<g class="f2-stage" data-f2-stage="4" data-f2-part="row-pre-exec" style="--f2-delay:2350ms">
+<circle cx="28" cy="313" r="4.5" fill="#6d677a"/>
+<text x="44" y="317.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#201e2a" text-anchor="start">Pre-execution</text>
+<rect x="214" y="298" width="304" height="30" rx="6" fill="#f2f0f6" stroke="none" stroke-width="1"/>
+<text x="366" y="317.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6d677a" text-anchor="middle">Context + candidates</text>
+<line x1="532" y1="313" x2="588" y2="313" stroke="#6d677a" stroke-width="1.5" marker-end="url(#f2-ag)"/>
+<rect x="596" y="299" width="52" height="28" rx="6" fill="#f2f0f6" stroke="#ccc6d6" stroke-width="1.1"/>
+<text x="622" y="317.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#6d677a" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">1</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="658" y1="313" x2="714" y2="313" stroke="#3b6ea5" stroke-width="1.5" marker-end="url(#f2-ab)"/>
+<text x="752" y="318.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#6d677a" text-anchor="middle">60%</text>
+</g>
+<g class="f2-stage" data-f2-stage="4" data-f2-part="row-oracle" style="--f2-delay:2350ms">
+<circle cx="28" cy="357" r="4.5" fill="#8e6210"/>
+<text x="44" y="361.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#8e6210" text-anchor="start">Outcome Oracle</text>
+<rect x="214" y="342" width="304" height="30" rx="6" fill="#fbf5df" stroke="none" stroke-width="1"/>
+<text x="366" y="361.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#8e6210" text-anchor="middle">Outcomes from rollouts 1–3</text>
+<line x1="532" y1="357" x2="588" y2="357" stroke="#8e6210" stroke-width="1.5" marker-end="url(#f2-aa)"/>
+<rect x="596" y="343" width="52" height="28" rx="6" fill="#e4d8f7" stroke="#4b2e83" stroke-width="1.5"/>
+<text x="622" y="361.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="658" y1="357" x2="714" y2="357" stroke="#3b6ea5" stroke-width="1.5" marker-end="url(#f2-ab)"/>
+<text x="752" y="362.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#244973" text-anchor="middle">80%</text>
+</g>
+<g class="f2-stage" data-f2-stage="4" data-f2-part="row-lookahead" style="--f2-delay:2350ms">
+<rect x="14" y="380" width="812" height="41" rx="8" fill="#fff8f6" stroke="none" stroke-width="1"/>
+<circle cx="28" cy="401" r="4.5" fill="#be5138"/>
+<text x="44" y="405.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#be5138" text-anchor="start">Lookahead (H = 4)</text>
+<rect x="214" y="386" width="304" height="30" rx="6" fill="#fdf3f0" stroke="none" stroke-width="1"/>
+<text x="366" y="405.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#be5138" text-anchor="middle">Context + 4 future states</text>
+<line x1="532" y1="401" x2="588" y2="401" stroke="#be5138" stroke-width="1.5" marker-end="url(#f2-as)"/>
+<rect x="596" y="387" width="52" height="28" rx="6" fill="#e4d8f7" stroke="#4b2e83" stroke-width="1.5"/>
+<text x="622" y="405.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#4b2e83" text-anchor="middle"><tspan font-style="italic">a</tspan><tspan dy="3" font-size="74%">3</tspan><tspan dy="-3">&#8203;</tspan></text>
+<line x1="658" y1="401" x2="714" y2="401" stroke="#3b6ea5" stroke-width="1.5" marker-end="url(#f2-ab)"/>
+<text x="752" y="406.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#244973" text-anchor="middle">80%</text>
+</g>
+<g class="f2-stage" data-f2-stage="5" data-f2-part="student-distill" style="--f2-delay:3300ms">
+<line x1="622" y1="415" x2="622" y2="444" stroke="#4b2e83" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#f2-ap)"/>
+<text x="634" y="434" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12" font-weight="700" fill="#654fa1" text-anchor="start">distill</text>
+<rect x="14" y="450" width="812" height="42" rx="9" fill="#f1ebf9" stroke="none" stroke-width="1"/>
+<circle cx="32" cy="471" r="4.5" fill="#4b2e83"/>
+<text x="46" y="475.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#4b2e83" text-anchor="start">Student ADM</text>
+<rect x="214" y="456" width="170" height="30" rx="6" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="299" y="475.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#244973" text-anchor="middle">Context + candidates</text>
+<line x1="394" y1="471" x2="546" y2="471" stroke="#4b2e83" stroke-width="1.5" marker-end="url(#f2-ap)"/>
+<rect x="554" y="456" width="136" height="30" rx="6" fill="#4b2e83" stroke="none" stroke-width="1"/>
+<text x="622" y="475.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">Trained ADM</text>
+<line x1="700" y1="471" x2="722" y2="471" stroke="#4b2e83" stroke-width="1.5" marker-end="url(#f2-ap)"/>
+<text x="730" y="475.5" font-family="Albert, 'Albert Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4b2e83" text-anchor="start">Zero rollouts</text>
+</g>
+</svg>
+            <!-- FIGURE2_END -->
+            </div>
+            <button class="zoom-square" type="button" data-zoom="assets/figure2-remade.svg" data-zoom-title="Figure 2 · Pre-execution, Lookahead (H=4), Outcome Oracle &amp; Student ADM" aria-label="Enlarge Figure 2" title="Enlarge">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 2 14 2 14 6"/><line x1="14" y1="2" x2="9.5" y2="6.5"/><polyline points="6 14 2 14 2 10"/><line x1="2" y1="14" x2="6.5" y2="9.5"/></svg>
+            </button>
+          </div>
+          <p class="figure2-note" id="figure2-note" aria-live="polite"></p>
+          <figcaption>
+            <span>Adapted from Figure 2 · One illustrative state, not benchmark averages.</span>
+          </figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            H=4 gives the teacher the immediate outcome and three more actor steps, without terminal
+            success labels. That can reveal an answer page—or expose a loop.
+          </p>
+        </div>
+
+        <figure class="qualitative-example" data-static-example="netflix">
+          <h4>Netflix: one step reveals the answer</h4>
+          <div class="example-window">
+            <svg viewBox="0 0 2047 429" role="img" aria-label="Netflix Help example: clicking Netflix payment options opens the answer page immediately; scrolling later hits a connection error.">
+              <image href="assets/paper/lookahead-examples.png" width="2047" height="793"/>
+            </svg>
+          </div>
+          <figcaption>Pre-execution scrolls; its continuation later hits a connection error.</figcaption>
+        </figure>
+
+        <figure class="qualitative-example" data-static-example="arxiv">
+          <h4>arXiv: four steps expose a loop</h4>
+          <div class="example-window">
+            <svg viewBox="0 0 2047 450" role="img" aria-label="arXiv Search example: H=4 reveals search returns 353,132 ML papers while Go back loops to the same listing.">
+              <defs>
+                <clipPath id="arxiv-hdr-clip"><rect x="0" y="0" width="2047" height="82"/></clipPath>
+                <clipPath id="arxiv-body-clip"><rect x="0" y="437" width="2047" height="356"/></clipPath>
+              </defs>
+              <image href="assets/paper/lookahead-examples.png" width="2047" height="793" clip-path="url(#arxiv-hdr-clip)"/>
+              <g transform="translate(0,-344)">
+                <image href="assets/paper/lookahead-examples.png" width="2047" height="793" clip-path="url(#arxiv-body-clip)"/>
+              </g>
+            </svg>
+          </div>
+          <figcaption>H=1 favors “Go back.” H=4 reveals the loop and favors search.</figcaption>
+        </figure>
+
+        <div class="prose">
+          <p>
+            Why H=4? Teacher choices gain <strong>3.2 points</strong>, close to the oracle’s 3.5.
+            Students trained on those labels gain <strong>2.2 points</strong>, versus 2.0 with oracle
+            labels. H=6 adds no teacher gain. <strong>The best horizon may depend on the task.</strong>
+            Four states work well in this study, rather than defining a universal optimum.
+          </p>
+        </div>
+
+        <figure class="vector-figure reveal" data-vector="lookahead-supervision" data-reveal="vector-lookahead-supervision">
+          <div class="vector-mount"></div>
+          <noscript><img src="assets/vector/lookahead-supervision.svg" alt="Offline teacher vs online student gains across horizons" style="width:100%;height:auto"></noscript>
+        </figure>
+      </section>
+
+      <!-- =================================================================
+           03 · EFFICIENCY (SIMPLIFIED & ALIGNED WITH PAPER HEADLINE)
+      ================================================================== -->
+      <section id="efficiency">
+        <div class="section-heading">
+          <span class="section-number">03</span>
+          <h2>Compact 4M head: same web success, ~40% fewer FLOPs</h2>
+        </div>
+
+        <div class="prose">
+          <p>
+            Instead of running a second 4B decoder, a <strong>4M head (ADM-4M)</strong> reuses frozen
+            actor features to match ADM-4B’s <strong>45.7% web success</strong> with
+            <strong>~40% fewer system FLOPs</strong> and <strong>about 32× lower selector latency</strong>
+            (lookahead adds 5.7 points to the 4M head in the head-size ablation).
+          </p>
+        </div>
+
+        <div class="efficiency-strip reveal" data-reveal="efficiency-stats">
+          <div class="efficiency-stat">
+            <strong>45.7%</strong>
+            <span>Same web success</span>
+            <small>ADM-4M matches ADM-4B</small>
+          </div>
+          <div class="efficiency-stat">
+            <strong>~40%</strong>
+            <span>Fewer system FLOPs</span>
+            <small>1.42 → 0.85 PFLOPs / task</small>
+          </div>
+          <div class="efficiency-stat">
+            <strong>32×</strong>
+            <span>Lower ADM latency</span>
+            <small>474 → 15 ms per decision</small>
+          </div>
+        </div>
+
+        <figure class="vector-figure reveal" data-vector="efficiency" data-reveal="vector-efficiency">
+          <div class="vector-mount"></div>
+          <noscript><img src="assets/vector/efficiency.svg" alt="System inference efficiency Pareto frontier across parameters, FLOPs, and latency" style="width:100%;height:auto"></noscript>
+        </figure>
+      </section>
+
+      <!-- =================================================================
+           04 · TRAINING BETTER ACTORS WITH THE SAME ADM
+      ================================================================== -->
+      <section id="actor">
+        <div class="section-heading">
+          <span class="section-number">04</span>
+          <h2>Training better actors with ADM preferences</h2>
+        </div>
+
+        <h3 class="subheading">Offline distillation: +5.7% at N=1 (zero test-time search)</h3>
+        <div class="prose">
+          <p>
+            Distilling ADM’s step-level preferences with <strong>RPO</strong> (DPO + likelihood on
+            successful episodes) raises the standalone <strong>N=1 actor from 39.4% to 45.1% (+5.7%)</strong>,
+            compared with 39.4% for 235B Teacher SFT and 37.9% for Filtered SFT.
+          </p>
+        </div>
+
+        <figure class="reveal" data-reveal="offline" data-chart="offline" data-view="mean">
+          <div class="quiet-tabs" role="group" aria-label="Offline distillation views">
+            <button type="button" data-chart-tab="mean" aria-pressed="true">Mean (N=1)</button>
+            <button type="button" data-chart-tab="benchmarks" aria-pressed="false">By benchmark</button>
+          </div>
+          <div class="chart-legend"></div>
+          <div class="plot-scroll"></div>
+          <figcaption><p class="chart-note"></p></figcaption>
+        </figure>
+
+        <h3 class="subheading">Online RL: learning from failures</h3>
+        <div class="prose">
+          <p>
+            When every rollout in an RL group fails, outcome-only advantages vanish. Adding a small
+            centered ADM agreement bonus provides a learning signal, with <strong>6–8-point gains</strong>
+            on Online-Mind2Web in three-repeat local evaluations. Episodes with at least three identical
+            actions fall from <strong>39.0% to 20.3%</strong> against the 48-group control. This accompanies
+            higher success; it does not establish that reduced repetition causes the gain.
+          </p>
+        </div>
+
+        <figure class="vector-figure reveal" data-vector="rl-learning" data-reveal="vector-rl-learning">
+          <div class="vector-mount"></div>
+          <noscript><img src="assets/vector/rl-learning.svg" alt="Online RL learning curves and action repetition reduction with ADM reward" style="width:100%;height:auto"></noscript>
+        </figure>
+
+        <details class="bibtex-details" open>
+          <summary>BibTeX citation</summary>
+          <div class="bibtex-pre-wrap">
+            <pre id="bibtex-code">@article{ma2026action,
+  title   = {Action Decision Models for Computer Use},
+  author  = {Ma, Zixian and Teterwak, Piotr and An, David and Yan, Jiayuan and He, Qijia and Liu, Xunmei and Ray, Arijit and Li, Shaoxuan and Song, Linxin and Plummer, Bryan A. and Saenko, Kate and Wang, Zihan and Ren, Jason and Krishna, Ranjay},
+  journal = {arXiv preprint arXiv:2612.11711},
+  year    = {2026}
+}</pre>
+            <button type="button" class="bibtex-copy" id="copy-bibtex">Copy BibTeX</button>
+          </div>
+        </details>
+      </section>
+
+      <details class="references" id="references">
+        <summary>References</summary>
+        <p>Selected papers discussed in this post. See the <a href="https://arxiv.org/pdf/2612.11711v1">ADM paper</a> for the full bibliography.</p>
+        <ol>
+          <li id="ref-adm">Ma et al. (2026). <a href="https://arxiv.org/abs/2612.11711">Action Decision Models for Computer Use.</a></li>
+          <li id="ref-openwebrl">Yang et al. (2026). <a href="https://arxiv.org/abs/2606.02031">OpenWebRL: Demystifying Online Multi-turn Reinforcement Learning for Visual Web Agents.</a></li>
+          <li id="ref-gigpo">Feng et al. (2025). <a href="https://arxiv.org/abs/2505.10978">Group-in-Group Policy Optimization for LLM Agent Training.</a></li>
+          <li id="ref-dpo">Rafailov et al. (2023). <a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization: Your Language Model is Secretly a Reward Model.</a></li>
+          <li id="ref-rpo-pang">Pang et al. (2024). <a href="https://arxiv.org/abs/2404.19733">Iterative Reasoning Preference Optimization.</a></li>
+          <li id="ref-rpo-liu">Liu et al. (2024). <a href="https://arxiv.org/abs/2405.16436">Provably Mitigating Overoptimization in RLHF: Your SFT Loss is Implicitly an Adversarial Regularizer.</a></li>
+        </ol>
+      </details>
+
+      <footer>
+        <span>Action Decision Models for Computer Use · Gains in % are percentage-point differences</span>
+        <div>
+          <a href="https://arxiv.org/pdf/2612.11711v1">Paper</a> ·
+          <a href="https://github.com/RAIVNLab/action-decision-models">Code</a> ·
+          <a href="https://huggingface.co/collections/zixianma/action-decision-models">Models and Data</a> ·
+          <button type="button" id="replay">Replay animations ↑</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="figure-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-toolbar">
+      <h2 id="dialog-title">Figure view</h2>
+      <button type="button" id="close-dialog" autofocus>Close ×</button>
+    </div>
+    <div class="dialog-image-wrap"><img id="dialog-image" alt=""></div>
+    <p>Escape to close</p>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">
+      JavaScript is off. All narrative, Figure 2, and paper SVGs remain available.
+    </div>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "alfworld": {"url": "https://github.com/alfworld/alfworld.git", "commit": "aaba6870f86c5be6a08a491f32a50b906227bc3e", "profile": "cpu"},
+  "WebShop": {"url": "https://github.com/princeton-nlp/WebShop.git", "commit": "64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd", "profile": "full"},
+  "LLaMA-Factory": {"url": "https://github.com/hiyouga/LLaMA-Factory.git", "commit": "ce9dc9e072f80fa3abe0989d4ab90da25f083438", "profile": "full"}
+}

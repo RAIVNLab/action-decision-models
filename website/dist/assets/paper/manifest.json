@@ -1,0 +1,47 @@
+[
+  {
+    "asset": "overview.png",
+    "source": "fig/figure1_b7_original.png",
+    "sha256": "c0869daef00efbea433e00fe8deb7140985152218628aeeda70af3f690ac95c1"
+  },
+  {
+    "asset": "api-scaling.png",
+    "source": "fig/browsercode_scaling_weighted_pareto_highlight_right_legend_preview.png",
+    "sha256": "07f463ef3df1c68fc2d6f7716bc36862e97a2deebc2faf6dddb4350cb0cac8f9"
+  },
+  {
+    "asset": "lookahead-examples.png",
+    "source": "fig/lookahead-examples-compact-fd14bef.png",
+    "sha256": "7af86a7658b2c94c92d80474550553fcb596b02988e535a189a5628b4d61900e"
+  },
+  {
+    "asset": "lookahead-supervision.png",
+    "source": "fig/selection-label-setups-kfold-teacher-only-offline-salmon-unweighted-20261115.png",
+    "sha256": "db19e7ffd485e795ec5b88762af5d38f7890dade81696a3e2294ea804bfbd3b3"
+  },
+  {
+    "asset": "head-size.png",
+    "source": "fig/selection-head-pre-vs-lookahead-paper-4m-1p8b-20261115.png",
+    "sha256": "fda318ef564ccc0628ea47c19e009a0627f6a685daf1edb2562335243991fcd3"
+  },
+  {
+    "asset": "efficiency.png",
+    "source": "fig/selection-recipe3-vs-cost-sft-actors-overall-baselines-adm4m-20261115.png",
+    "sha256": "bc48cd5fa4823fab3e1eaa06e1bb19d961c4222c69225e5e070941adfbcbd1d0"
+  },
+  {
+    "asset": "rl-learning.png",
+    "source": "fig/rl_learning_compact_with_repetition.png",
+    "sha256": "ce45838ece093e7b16092a4d81bbbb1b40d0d9d159b4b322ea384dc98ade8529"
+  },
+  {
+    "asset": "architecture.png",
+    "source": "fig/selection-arch-overview-20261107.png",
+    "sha256": "fbbd0a79767e350ac244976206c0969c73c7e1d9b8bd27f1a5a982d9a6d7f279"
+  },
+  {
+    "asset": "rollout-supervision.png",
+    "source": "fig/selection-offline-eval-fd14bef.png",
+    "sha256": "3d50b1c7fdf54dc83aac5c2a198d45853c4f2ec1e9ad18d99f315b5be65b0e95"
+  }
+]

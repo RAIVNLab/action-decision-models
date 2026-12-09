@@ -1,0 +1,15 @@
+# ADM-Decoder-4B: LoRA on the web actor with LLaMA-Factory.
+#   llamafactory-cli train web/scripts/train_adm_decoder.yaml      (from the repository root, data in data/)
+model_name_or_path: OpenWebRL/OpenWebRL-4B-SFT
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 32
+lora_alpha: 64
+template: qwen3_vl
+cutoff_len: 8192
+dataset_dir: data/adm-decoder-train
+dataset: adm_decoder_train
+num_train_epochs: 2
+learning_rate: 1.0e-4
+output_dir: runs/adm-decoder

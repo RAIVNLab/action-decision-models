@@ -1,0 +1,24 @@
+{
+ "run": "paper",
+ "served_model_name": "img10-9b-stock",
+ "weights_reported_by_vllm": "img10-9b/checkpoint-306",
+ "chat_template": "model built-in (OSWorld-Verified default); no --chat-template override",
+ "preserve_thinking": "client sends history think (upstream-identical); template decides",
+ "precision": "BF16 weights, fp8 kv-cache",
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0,
+  "presence_penalty": 0.0,
+  "repetition_penalty": 1.0
+ },
+ "sampling_note": "chain protocol values; any --temperature/--top_p in runner_extra_args OVERRIDE them (argparse last-wins)",
+ "max_steps": 50,
+ "sleep_after_execution": 3,
+ "num_envs": 3,
+ "runner_extra_args": "(none: image_max 20, fold_size 10 defaults)",
+ "tool_call_dialect": "xml (upstream block dialect)",
+ "tasks": "verified_eval100_nonproxy.json",
+ "harness": "OSTG_NO_RECORD=1 (no guest mp4, screenshots unaffected); OSTG_TYPE_NO_SPLIT=1 (1 = multi-line type sent as ONE typewrite, 0 = upstream per-line split; semantics change landed 2026-08-18, arms through kD ran under split)"
+}

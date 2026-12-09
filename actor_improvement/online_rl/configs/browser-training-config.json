@@ -1,0 +1,20 @@
+{
+  "rollout_max_context_len": 32768,
+  "max_consecutive_parse_failures": 3,
+  "max_steps": 16,
+  "path_to_save_generated_samples": "",
+  "debug_trace_prob": 0.005,
+  "inference_step_timeout_secs": 30.0,
+  "rollout_task_timeout_secs": 600.0,
+  "browser_rollout_concurrency": 64,
+  "browser_include_tool_response": 1,
+  "log_task_start": true,
+  "log_llm_output": false,
+  "log_llm_output_prob": 0.1,
+  "log_judge_output": false,
+  "log_judge_output_prob": 0.1,
+  "browser_observation_memory": false,
+  "browser_memory_max_entries": 8,
+  "browser_memory_max_chars": 4000,
+  "browser_state_advantage_mix": 0.0
+}

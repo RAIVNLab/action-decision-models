@@ -1,0 +1,33 @@
+{
+  "protocol": {
+    "split": "test",
+    "tasks": 500,
+    "world_seed": 233,
+    "execution_seed": 42,
+    "catalog": "full",
+    "human_goals": true,
+    "observation": "text-only",
+    "max_steps": 30,
+    "max_tokens": 4096,
+    "context_tokens": 16384,
+    "history_length": 2,
+    "greedy": {
+      "candidates": 1,
+      "temperature": 0,
+      "top_p": 1
+    },
+    "sol5": {
+      "candidates": 5,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "selector_history_length": 2
+    },
+    "skills": false,
+    "resampling": false,
+    "actor_finetuning": false,
+    "success": "native terminal reward == 1",
+    "context_exhaustion": "failure",
+    "infrastructure_errors": "unresolved coverage",
+    "bootstrap_resamples": 10000
+  }
+}

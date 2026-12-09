@@ -1,0 +1,41 @@
+model_name_or_path: ${ACTOR}
+image_max_pixels: 12845056
+video_max_pixels: 16384
+trust_remote_code: true
+enable_liger_kernel: true
+
+stage: sft
+do_train: true
+finetuning_type: full
+freeze_vision_tower: true
+freeze_multi_modal_projector: false
+freeze_language_model: false
+deepspeed: ${LLAMAFACTORY_REPO}/examples/deepspeed/ds_z2_config.json
+
+dataset: c2_fullft_pretokenized_only
+dataset_dir: ${DATA}
+tokenized_path: ${DATA}/tokenized
+template: qwen3_vl
+cutoff_len: 36864
+dataloader_num_workers: 4
+
+output_dir: ${OUT}
+logging_steps: 1
+save_strategy: steps
+save_steps: 10
+save_total_limit: 1
+plot_loss: true
+overwrite_output_dir: false
+save_only_model: false
+report_to: none
+run_name: filtered-sft
+
+num_train_epochs: 3.0
+learning_rate: 1.0e-5
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 32
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+resume_from_checkpoint: null

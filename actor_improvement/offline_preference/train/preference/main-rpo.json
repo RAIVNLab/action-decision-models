@@ -1,0 +1,41 @@
+{
+  "actor": "{ACTOR}",
+  "data": "{DATA}/selection_adm_pairs",
+  "seed": 42,
+  "objective": "dpo",
+  "train_examples": 5206,
+  "validation_examples": 442,
+  "batch_size": 32,
+  "epochs": 2,
+  "total_updates": 326,
+  "final_batch_size": 12,
+  "learning_rate": 5e-05,
+  "warmup_examples": 512,
+  "endpoint_lr_factor": 0.5,
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "max_tokens": 32768,
+  "checkpoint_updates": [
+    81,
+    163,
+    244,
+    326
+  ],
+  "validation_updates": [
+    0,
+    81,
+    163,
+    244,
+    326
+  ],
+  "output": "{RUNS}/main-rpo",
+  "world_size": 2,
+  "beta": 0.1,
+  "gradient_accumulation_per_rank": 16,
+  "auxiliary_sft_weight": 1.0,
+  "pass_seeds": [
+    42,
+    43
+  ]
+}

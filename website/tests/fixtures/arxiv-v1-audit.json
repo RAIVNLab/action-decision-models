@@ -1,0 +1,225 @@
+{
+  "source": "https://arxiv.org/pdf/2612.11711v1",
+  "sha256": "4a6f81899182c339f9692ebba153a0c86dd2ff6e6a6a1cefa979fa6171101064",
+  "note": "Expected values independently transcribed from the downloaded v1 tables; row order follows the named blog chart views.",
+  "chart_views": {
+    "web/local": {
+      "paper": "Table 1, p. 6",
+      "values": [
+        [
+          47.1,
+          28.9,
+          43.8,
+          39.9
+        ],
+        [
+          51.0,
+          37.3,
+          48.9,
+          45.7
+        ]
+      ]
+    },
+    "web/stealth": {
+      "paper": "Table 1, p. 6",
+      "values": [
+        [
+          62.9,
+          51.0,
+          42.7,
+          52.2
+        ],
+        [
+          72.8,
+          56.7,
+          48.7,
+          59.4
+        ]
+      ]
+    },
+    "web/rl8b": {
+      "paper": "Table 1, p. 6",
+      "values": [
+        [
+          75.9,
+          59.8,
+          57.8,
+          64.5
+        ],
+        [
+          80.0,
+          62.6,
+          63.3,
+          68.6
+        ]
+      ]
+    },
+    "selectors/local-all": {
+      "paper": "Table 1, p. 6",
+      "values": [
+        [
+          39.9,
+          40.5,
+          39.9,
+          39.1,
+          38.0,
+          36.4,
+          34.1,
+          45.7,
+          45.9,
+          49.9
+        ]
+      ]
+    },
+    "selectors/matched-webarbiter": {
+      "paper": "Table A5, p. 20",
+      "values": [
+        [
+          23.7,
+          22.5,
+          23.1
+        ],
+        [
+          24.2,
+          38.8,
+          31.5
+        ],
+        [
+          35.5,
+          46.1,
+          40.8
+        ]
+      ]
+    },
+    "transfer/all": {
+      "paper": "Table A8, p. 21",
+      "values": [
+        [
+          55.7,
+          39.6,
+          88.1,
+          16.2,
+          40.2
+        ],
+        [
+          60.1,
+          64.2,
+          93.3,
+          24.4,
+          41.8
+        ],
+        [
+          67.3,
+          68.7,
+          93.3,
+          26.8,
+          44.2
+        ]
+      ]
+    },
+    "transfer/qwen": {
+      "paper": "Table A8, p. 21",
+      "values": [
+        [
+          55.7,
+          39.6,
+          16.2
+        ],
+        [
+          60.1,
+          64.2,
+          24.4
+        ],
+        [
+          67.3,
+          68.7,
+          26.8
+        ]
+      ]
+    },
+    "transfer/gigpo": {
+      "paper": "Table A8, p. 21",
+      "values": [
+        [
+          88.1,
+          40.2
+        ],
+        [
+          93.3,
+          41.8
+        ],
+        [
+          93.3,
+          44.2
+        ]
+      ]
+    },
+    "offline/mean": {
+      "paper": "Table 2, p. 9; Table A14, p. 24",
+      "values": [
+        [
+          39.4,
+          37.9,
+          39.4,
+          42.1,
+          45.1
+        ]
+      ]
+    },
+    "offline/benchmarks": {
+      "paper": "Table 2, p. 9",
+      "values": [
+        [
+          41.5,
+          30.7,
+          46.0,
+          39.4
+        ],
+        [
+          44.2,
+          36.0,
+          46.0,
+          42.1
+        ],
+        [
+          46.1,
+          39.3,
+          50.0,
+          45.1
+        ]
+      ]
+    }
+  },
+  "schematic": {
+    "paper": "Figure 2, p. 3",
+    "oracle_label_rates": [
+      "66.7%",
+      "33.3%",
+      "100%",
+      "0%",
+      "33.3%"
+    ],
+    "held_out_scores": [
+      "60%",
+      "80%",
+      "80%"
+    ]
+  },
+  "horizons": {
+    "paper": "Figure 5, p. 7",
+    "teacher_gains": [
+      1.6,
+      2.7,
+      3.2,
+      3.2,
+      3.5
+    ],
+    "student_gains": [
+      -1.3,
+      1.4,
+      2.2,
+      1.3,
+      2.0
+    ]
+  }
+}
