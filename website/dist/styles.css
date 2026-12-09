@@ -109,7 +109,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
   margin: 0 auto;
   padding: 0 36px;
   display: grid;
-  grid-template-columns: 158px minmax(0, 940px);
+  grid-template-columns: 158px minmax(0, 1fr);
   gap: 44px;
 }
 aside {
@@ -199,7 +199,6 @@ h1 {
   font-weight: 700;
   line-height: 1.9;
   color: var(--ink);
-  max-width: 820px;
 }
 .authors > span { white-space: nowrap; }
 .authors sup, .affiliations sup { color: var(--purple); font-size: 12px; }
@@ -255,7 +254,6 @@ h1 {
   margin: 0;
   font-weight: 700;
 }
-.prose { max-width: 720px; }
 .prose p { margin: 12px 0; }
 .prose strong { color: var(--ink); }
 .subheading {
@@ -393,7 +391,6 @@ figcaption p { margin: 0; }
 .figure2-remade .f2-dimmed { opacity: 0.16; }
 .figure2-note {
   margin: 10px 0 0;
-  max-width: 720px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink);
@@ -568,7 +565,7 @@ dialog > p { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
 }
 
 
-.actor-key { font-size: 14px; line-height: 1.6; max-width: 720px; margin: 0 0 24px; }
+.actor-key { font-size: 14px; line-height: 1.6; margin: 0 0 24px; }
 .references { margin-top: 32px; font-size: 14px; line-height: 1.7; }
 .references summary { cursor: pointer; color: var(--purple); font-weight: 700; }
 .references p { margin: 12px 0; }
