@@ -73,7 +73,7 @@ if [ "$MODE" = local ]; then   # one lane per GPU; each lane runs its benchmarks
        echo "$(date -Is) $B $C on GPU ${G[$i]} -> $(dirname $script)/local.log"
        # numeric: execute derives its port-block lease from int(SLURM_JOB_ID)
        SLURM_JOB_ID=$(date +%s%N) CUDA_VISIBLE_DEVICES=${G[$i]} bash "$script" > "$(dirname $script)/local.log" 2>&1 \
-         || echo "$(date -Is) $B exited with $? (see $(dirname $script)/local.log)"
+         || { rc=$?; echo "$(date -Is) $B exited with $rc (see $(dirname $script)/local.log)"; }
      done) &
   done
   wait
