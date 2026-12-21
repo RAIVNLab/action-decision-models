@@ -117,18 +117,15 @@ class WebEnv(BaseEnv):
             f"--explicitly-allowed-ports={','.join(str(p) for p in explicitly_allowed_ports)}",
         ]
 
-        # Proxy configuration
+        # Proxy configuration: http://[user:password@]host:port, else $OPENWEBRL_BROWSER_PROXY (for hosts whose web
+        # egress goes through an HTTP proxy; Chromium does not read HTTPS_PROXY). Loopback hosts bypass it.
+        web_proxy = web_proxy or os.environ.get("OPENWEBRL_BROWSER_PROXY") or None
         if isinstance(web_proxy, str):
-            proxy_username = web_proxy.split("//")[1].split(":")[0]
-            proxy_password = web_proxy.split("//")[1].split(":")[1].split("@")[0]
-            proxy_server = "http://" + web_proxy.split("//")[1].split("@")[1]
-
-            # Create proxy settings
-            self.proxy_settings = {
-                "server": proxy_server,
-                "username": proxy_username,
-                "password": proxy_password,
-            }
+            from urllib.parse import urlsplit
+            parts = urlsplit(web_proxy if "//" in web_proxy else "http://" + web_proxy)
+            self.proxy_settings = {"server": f"{parts.scheme}://{parts.hostname}:{parts.port or 80}"}
+            if parts.username:
+                self.proxy_settings.update(username=parts.username, password=parts.password or "")
         else:
             self.proxy_settings = None
 
@@ -150,7 +147,7 @@ class WebEnv(BaseEnv):
             auth_info=self.auth_info
         )
         logger.info(
-            f"Initializing WebEnv, browser type: {self.browser_type.name}, proxy settings: {self.proxy_settings}, viewport size: {self.screen_size}, DPR: {self.dpr}, timeout: {self.timeout}ms, screenshot_timeout: {self.screenshot_timeout}ms"
+            f"Initializing WebEnv, browser type: {self.browser_type.name}, proxy: {(self.proxy_settings or {}).get('server')}, viewport size: {self.screen_size}, DPR: {self.dpr}, timeout: {self.timeout}ms, screenshot_timeout: {self.screenshot_timeout}ms"
         )
         logger.info(f"WebEnv initialization successful!")
 
