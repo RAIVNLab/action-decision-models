@@ -36,7 +36,7 @@ if [ "$MODE" != judge ]; then
   if [[ "$C" =~ ^(adm|arm)([2-5])$ ]]; then C="adm${BASH_REMATCH[2]}:$CK/ADM-Decoder-4B"; download zixianma/ADM-Decoder-4B main "$CK/ADM-Decoder-4B"; fi
   # An ADM decoder condition needs the decoder's sglang copy (DIR-sglang) next to it; build it once if missing.
   if [[ "$C" =~ ^(adm|arm)[2-5]:(.+)$ ]]; then
-    D=${BASH_REMATCH[2]%/}
+    D=$(readlink -f "${BASH_REMATCH[2]%/}")   # as parse_condition resolves it (symlinked checkpoints)
     [ -f "$D-sglang/config.json" ] || $PY scripts/serve_adm_decoder_sglang.py assemble --selection "$D" --out "$D-sglang"
   fi
 fi
