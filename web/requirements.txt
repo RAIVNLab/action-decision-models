@@ -12,6 +12,7 @@ omegaconf
 peft==0.18.1  # ADM decoder LoRA and selection adapters
 pillow
 pylatexenc
+python-dotenv  # evaluate.py / evaluate_rl_checkpoint.py --env-file
 pyyaml
 qwen_vl_utils
 ray[default]

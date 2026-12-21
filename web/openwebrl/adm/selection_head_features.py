@@ -19,7 +19,9 @@ THINK_CLOSE = "</think>"
 
 def candidate_tokens(tokenizer, response):
     """Token ids for one response (+ end token) and its thought/action token spans."""
-    text = response if response.endswith(END) else response + END
+    # match candidate_tokens_from_ids: a trailing "\n" after the end token is not part of the candidate
+    text = response.removesuffix("\n") if response.endswith(END + "\n") else response
+    text = text if text.endswith(END) else text + END
     encoded = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)
     ids, offsets = encoded["input_ids"], encoded["offset_mapping"]
     close = text.rfind(THINK_CLOSE)

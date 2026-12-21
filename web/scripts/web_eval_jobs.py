@@ -64,7 +64,7 @@ def cmd_prepare(a):
         horizon = dict(max_steps=a.max_steps, history_full_turns=a.history_full_turns) if a.max_steps else None
         plan = core.build_plan(base / bench, benchmark=bench, condition=a.condition, n=a.n, seed=a.seed,
                                actor=a.actor, judge_caps=caps[bench], decoding=decoding, subset_of=subset_of, horizon=horizon,
-                               speculative=a.speculative)
+                               speculative=a.speculative, task_source=a.task_source)
         out[bench] = dict(plan=str(base / bench / 'plan.json'), tasks=len(plan['task_ids']),
                           first_tasks=plan['task_ids'][:3], judge_caps=plan['judge_caps'],
                           head_sha256=plan['condition']['head_sha256'])
@@ -423,6 +423,8 @@ def main(argv=None):
     pr.add_argument('--temperature', type=float, help='actor decoding override (with --top-p); default T 0.7 / top-p 0.9')
     pr.add_argument('--top-p', type=float)
     pr.add_argument('--max-new-tokens', type=int, help='actor response cap per step (default 1,024; the paper uses 4,096)')
+    pr.add_argument('--task-source', help='a different task file in the benchmark\'s format (unpinned; e.g. an offline '
+                    'smoke-test site) instead of the pinned benchmark tasks')
     pr.add_argument('--subset-of-root', help='take the first --n tasks of the same condition/benchmark plan under this root')
     pr.add_argument('--subset-of-condition', help='with --subset-of-root: take the tasks from this condition\'s plan '
                     '(e.g. sft1) instead of the same condition\'s')

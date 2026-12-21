@@ -1,15 +1,25 @@
 # ADM-Decoder-4B: LoRA on the web actor with LLaMA-Factory.
 #   llamafactory-cli train web/scripts/train_adm_decoder.yaml      (from the repository root, data in data/)
 model_name_or_path: OpenWebRL/OpenWebRL-4B-SFT
+model_revision: 15e777db2ddba2e0e82080ebccd3ad8d215b7f0a
 stage: sft
 do_train: true
 finetuning_type: lora
 lora_rank: 32
 lora_alpha: 64
+lora_dropout: 0.05                 # as in the released adapter_config.json
+lora_target: all                   # q/k/v/o and gate/up/down projections of the language model
 template: qwen3_vl
-cutoff_len: 8192
+cutoff_len: 8192                    # the paper used 12,288; no example here exceeds ~7,500 tokens, so either is the same
+image_min_pixels: 65536            # the screenshot resolution the ADM is served at
+image_max_pixels: 262144
+bf16: true
 dataset_dir: data/adm-decoder-train
 dataset: adm_decoder_train
 num_train_epochs: 2
 learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+per_device_train_batch_size: 2       # x 2 accumulation x 4 GPUs = effective batch 16 (paper, appendix)
+gradient_accumulation_steps: 2
 output_dir: runs/adm-decoder

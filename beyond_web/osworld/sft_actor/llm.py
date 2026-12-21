@@ -155,10 +155,11 @@ def _assemble_openai(response):
 
 
 def call(messages, system_blocks, cfg, timeout=900, tool=None):
+    if tool is None:  # both protocols force a call to this tool; every caller passes its own schema
+        raise ValueError("llm.call needs tool={'name', 'description', 'input_schema'}")
     if _protocol(cfg) == "openai":
         return _call_openai(messages, system_blocks, cfg, timeout=timeout, tool=tool)
     # anthropic path below, unchanged
-    tool = tool or tool_definition()
     payload = {
         "model": cfg["model"],
         "max_tokens": cfg["max_tokens"],
