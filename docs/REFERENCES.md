@@ -21,7 +21,7 @@ Use the latest version of each.
 | Dataset | What |
 |---|---|
 | [`zixianma/ADM-Web-Data`](https://huggingface.co/datasets/zixianma/ADM-Web-Data) | `adm-training-data/`: lookahead labels and ADM training sets; `controlled-rollouts/`: states with many continuations per action |
-| [`davidan03/adm-offline-policy-improvement`](https://huggingface.co/datasets/davidan03/adm-offline-policy-improvement) | `selection_adm_pairs/`: ADM preference pairs for DPO / RPO; `filtered_sft/`, `teacher_sft_qwen235b/`: SFT baselines |
+| [`davidan03/ADM-Web-Preference-Data`](https://huggingface.co/datasets/davidan03/ADM-Web-Preference-Data) | `selection_adm_pairs/`: ADM preference pairs for DPO / RPO; `filtered_sft/`, `teacher_sft_qwen235b/`: SFT baselines |
 | [`DanielYanCua/ADM-OSWorld-Data`](https://huggingface.co/datasets/DanielYanCua/ADM-OSWorld-Data) | `lookahead/`: ADM labels; `actor-sft/`: actor SFT corpus and tasks |
 | [`QijiaHe/ADM-ALFWorld-Data`](https://huggingface.co/datasets/QijiaHe/ADM-ALFWorld-Data) | ALFWorld ADM training data |
 | [`QijiaHe/ADM-WebShop-Data`](https://huggingface.co/datasets/QijiaHe/ADM-WebShop-Data) | WebShop ADM training data |

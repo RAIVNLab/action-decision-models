@@ -35,6 +35,8 @@ setup(
     version="1.0.0",
     packages=find_packages(include=["openwebrl*", "slime*", "slime_plugins*"]),
     include_package_data=True,
+    # prompts read at runtime (adm_head.load_system_prompt, response_format, web_eval)
+    package_data={"openwebrl": ["adm/system_prompt.txt", "env/prompts/*.md", "env/prompts/*.json"]},
     install_requires=_fetch_requirements("requirements.txt"),
     extras_require={},
     python_requires=">=3.10",

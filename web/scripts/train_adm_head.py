@@ -28,7 +28,11 @@ Task-clustered bootstrap differences.
 Teacher-data scaling (--extra-only): train on the extra panels alone (none of our states), on the first
 --extra-max-states base states of whole tasks in a seeded order (nested across sizes), and keep the epoch with the best
 agreement on the extra panels' own validation split (tasks of our test split excluded there too), as the live
-earlier-data head did. Our test states are only scored.
+earlier-data head did. Our test states are only scored, and only when --data is given. ADM-Head-4M from the released
+data (`adm-head-train/`, already free of test tasks):
+
+  train_adm_head.py --extra-only --d-model 128 --extra-panels D/panels.jsonl --extra-states D/states.jsonl \
+                    --extra-features D/features --output O
 """
 import argparse
 from collections import defaultdict
@@ -191,9 +195,10 @@ def load_extra(args, rec, layers, torch, split="train"):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", type=Path, required=True); ap.add_argument("--labels", type=Path, required=True)
+    ap.add_argument("--data", type=Path, help="build_controlled_subset.py output (required unless --extra-only)")
+    ap.add_argument("--labels", type=Path, help="teacher judgments (required with --data)")
     ap.add_argument("--features", type=Path); ap.add_argument("--output", type=Path, required=True)
-    ap.add_argument("--source", required=True, choices=[*SOURCES, "outcome", "outcome_soft", "outcome_rate"],
+    ap.add_argument("--source", choices=[*SOURCES, "outcome", "outcome_soft", "outcome_rate"],
                     help="outcome_soft: softmax(rate / --tau) on draws 0-2; outcome_rate: per-action rates for "
                          "--loss advmse/binom")
     ap.add_argument("--tau", type=float, default=0.25, help="outcome_soft temperature")
@@ -205,6 +210,8 @@ def main():
     ap.add_argument("--scorer", choices=("transformer", "mlp"), default="transformer")
     ap.add_argument("--mlp-depth", type=int, default=1); ap.add_argument("--mlp-width", type=int)
     ap.add_argument("--readout", choices=("linear", "pointer"), default="linear")
+    ap.add_argument("--d-model", type=int, default=512, help="head width: 128 = ADM-Head-4M (4.4M parameters), "
+                    "512 = the 22.6M ablation heads")
     ap.add_argument("--loss", choices=("softce", "bce", "advmse", "binom"), default="softce",
                     help="advmse: centred score vs advantage (rate minus the state's mean rate); binom: per-candidate BCE "
                          "on the success rate, weighted by valid draws (both need --source outcome_rate)")
@@ -222,8 +229,10 @@ def main():
     ap.add_argument("--last-epoch", action="store_true", help="--extra-only: keep the last epoch (as our branch-state "
                     "heads do) instead of the best on the extra validation split; the curve is still logged")
     args = ap.parse_args()
-    if args.extra_only and not args.extra_panels:
-        ap.error("--extra-only needs --extra-panels")
+    if args.extra_only and not (args.extra_panels and args.extra_states and args.extra_features):
+        ap.error("--extra-only needs --extra-panels, --extra-states and --extra-features")
+    if (args.data or not args.extra_only) and not (args.data and args.labels and args.source):
+        ap.error("--data, --labels and --source are required unless --extra-only")
     import torch
     from openwebrl.adm.selection_head import (CandidateSetHead, HeadConfig, advantage_mse_loss, binomial_rate_loss,
                                          pointwise_bce_loss, selection_loss)
@@ -236,21 +245,23 @@ def main():
                "binom": lambda logits, t, m: binomial_rate_loss(logits, t[..., 0], t[..., 1], m)}[args.loss]
     layers = tuple(int(x) for x in args.layers.split(","))
 
-    records = load_actions(args.data)
-    cand, state = load_features(args.features or args.data / "features", layers, torch)
-    common = None
-    for src in args.common_sources.split(","):
-        ids = set(targets(records, args.labels, src))
-        common = ids if common is None else common & ids
-    y = targets(records, args.labels, args.source, args.tau)
-    rec = {x["state_id"]: x for x in records}
-    train_ids = sorted(s for s in common if rec[s]["split"] == "train" and s in cand)
-    if args.train_frac < 1:                                       # whole training tasks, nested across fractions
-        tasks = sorted({rec[s]["task_id"] for s in train_ids})
-        random.Random(args.frac_seed).shuffle(tasks)
-        keep = set(tasks[:max(1, round(args.train_frac * len(tasks)))])
-        train_ids = [s for s in train_ids if rec[s]["task_id"] in keep]
-    test_ids = sorted(s for s in rec if rec[s]["split"] == "test" and s in cand)
+    cand, state, y, rec, train_ids, test_ids = {}, {}, {}, {}, [], []    # --extra-only without --data: extra panels only
+    if args.data:
+        records = load_actions(args.data)
+        cand, state = load_features(args.features or args.data / "features", layers, torch)
+        common = None
+        for src in args.common_sources.split(","):
+            ids = set(targets(records, args.labels, src))
+            common = ids if common is None else common & ids
+        y = targets(records, args.labels, args.source, args.tau)
+        rec = {x["state_id"]: x for x in records}
+        train_ids = sorted(s for s in common if rec[s]["split"] == "train" and s in cand)
+        if args.train_frac < 1:                                   # whole training tasks, nested across fractions
+            tasks = sorted({rec[s]["task_id"] for s in train_ids})
+            random.Random(args.frac_seed).shuffle(tasks)
+            keep = set(tasks[:max(1, round(args.train_frac * len(tasks)))])
+            train_ids = [s for s in train_ids if rec[s]["task_id"] in keep]
+        test_ids = sorted(s for s in rec if rec[s]["split"] == "test" and s in cand)
     extra_c, extra_s, extra_t, extra_info = load_extra(args, rec, layers, torch) if args.extra_panels else (None, None, None, {})
     extra_ids = extra_info.pop("base_state_ids", [])
     if args.extra_only:
@@ -295,8 +306,9 @@ def main():
         return c, torch.stack([state[s].float() for s in ids]), m, t, acts
 
     torch.manual_seed(args.seed); rng = random.Random(args.seed)
-    config = HeadConfig(hidden_size=state[test_ids[0]].shape[-1] // len(layers), layers=layers,
-                        pools=("thought_mean", "action_mean", "last"), d_model=512, depth=2, dropout=0.1,
+    width = (extra_s if extra_s is not None else state[test_ids[0]]).shape[-1]
+    config = HeadConfig(hidden_size=width // len(layers), layers=layers,
+                        pools=("thought_mean", "action_mean", "last"), d_model=args.d_model, depth=2, dropout=0.1,
                         listwise=args.interaction == "joint", interaction=args.interaction, scorer=args.scorer,
                         mlp_depth=args.mlp_depth, mlp_width=args.mlp_width, readout=args.readout)
     head = CandidateSetHead(config)
@@ -340,6 +352,27 @@ def main():
     if args.extra_only and not args.last_epoch:
         head.load_state_dict(best[2])
     head.eval()
+    tau = args.tau if args.source == "outcome_soft" else None
+    res = dict(source=args.source, tau=tau, interaction=args.interaction, scorer=args.scorer, loss=args.loss,
+               d_model=args.d_model, mlp_depth=args.mlp_depth, mlp_width=args.mlp_width, readout=args.readout,
+               train_view=args.train_view, train_frac=args.train_frac, seed=args.seed, params=params,
+               train_states=len(train_ids), extra=extra_info, train_tasks=len({rec[s]["task_id"] for s in train_ids}),
+               extra_only=args.extra_only, extra_max_states=args.extra_max_states, extra_subset_seed=args.extra_subset_seed,
+               extra_panels_per_state=args.extra_panels_per_state, last_epoch=args.last_epoch,
+               batch_size=args.batch_size, epochs=args.epochs,
+               extra_validation=(dict(val_info, agreement_by_epoch=curve, best_epoch=best[1], best_agreement=round(best[0], 4))
+                                 if args.extra_only else None),
+               train_seconds=round(time.time() - started, 1))
+    args.output.mkdir(parents=True, exist_ok=True)
+    torch.save({"config": config.to_json(), "state_dict": {k: v.cpu() for k, v in head.state_dict().items()},
+                "objective": "soft_ce", "loss": args.loss, "params": params, "source": args.source, "tau": tau, "seed": args.seed,
+                "train_states": len(train_ids), "train_view": args.train_view,
+                "extra_base_states": len(extra_ids), "extra_only": args.extra_only}, args.output / "head.pt")
+    (args.output / "train-states.json").write_text(json.dumps(train_ids + extra_ids))
+    if not args.data:
+        (args.output / "scores.json").write_text(json.dumps(res, indent=1))
+        print(json.dumps(res))
+        return
 
     # offline scoring on held-out draws 3-7
     scored, per = [], {}
@@ -369,17 +402,7 @@ def main():
     uni = [sum(per[s]["rates"]) / len(per[s]["rates"]) for s in scored]
     sft = [per[s]["sft"] for s in scored]; nat = [natural[s] for s in scored]
     mean = lambda v: round(100 * sum(v) / len(v), 2)
-    tau = args.tau if args.source == "outcome_soft" else None
-    res = dict(source=args.source, tau=tau, interaction=args.interaction, scorer=args.scorer, loss=args.loss,
-               mlp_depth=args.mlp_depth, mlp_width=args.mlp_width, readout=args.readout, train_view=args.train_view,
-               train_frac=args.train_frac, seed=args.seed, params=params, train_states=len(train_ids), extra=extra_info,
-               train_tasks=len({rec[s]["task_id"] for s in train_ids}), test_states=len(scored), test_tasks=len(set(g)),
-               extra_only=args.extra_only, extra_max_states=args.extra_max_states, extra_subset_seed=args.extra_subset_seed,
-               extra_panels_per_state=args.extra_panels_per_state, last_epoch=args.last_epoch,
-               batch_size=args.batch_size, epochs=args.epochs,
-               extra_validation=(dict(val_info, agreement_by_epoch=curve, best_epoch=best[1], best_agreement=round(best[0], 4))
-                                 if args.extra_only else None),
-               train_seconds=round(time.time() - started, 1),
+    res.update(test_states=len(scored), test_tasks=len(set(g)),
                fixed_five=dict(head=mean([five[s][0] for s in scored]), sft_sample=mean([five[s][1] for s in scored]),
                                oracle=mean([five[s][2] for s in scored]),
                                head_minus_sft_sample=cluster_boot([five[s][0] - five[s][1] for s in scored], g)),
@@ -388,12 +411,6 @@ def main():
                head_minus_uniform=cluster_boot([a - b for a, b in zip(head_r, uni)], g),
                head_minus_sft_sample=cluster_boot([a - b for a, b in zip(head_r, sft)], g),
                natural_minus_sft_sample=cluster_boot([a - b for a, b in zip(nat, sft)], g))
-    args.output.mkdir(parents=True, exist_ok=True)
-    torch.save({"config": config.to_json(), "state_dict": {k: v.cpu() for k, v in head.state_dict().items()},
-                "objective": "soft_ce", "loss": args.loss, "params": params, "source": args.source, "tau": tau, "seed": args.seed,
-                "train_states": len(train_ids), "train_view": args.train_view,
-                "extra_base_states": len(extra_ids), "extra_only": args.extra_only}, args.output / "head.pt")
-    (args.output / "train-states.json").write_text(json.dumps(train_ids + extra_ids))
     (args.output / "picks.json").write_text(json.dumps(dict(picks=picks, natural=natural)))
     (args.output / "scores.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res))

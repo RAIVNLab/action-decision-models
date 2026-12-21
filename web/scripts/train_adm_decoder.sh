@@ -7,4 +7,5 @@ if [ ! -d data/adm-decoder-train ]; then
   hf download zixianma/ADM-Web-Data --repo-type dataset --include "adm-training-data/adm-decoder-train.tar" --local-dir data
   tar xf data/adm-training-data/adm-decoder-train.tar -C data
 fi
+command -v llamafactory-cli >/dev/null || { echo "llamafactory-cli not found: pip install llamafactory" >&2; exit 1; }
 llamafactory-cli train web/scripts/train_adm_decoder.yaml
