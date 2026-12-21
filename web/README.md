@@ -32,7 +32,7 @@ hf download zixianma/ADM-Web-Data --repo-type dataset --include "adm-training-da
 tar xf data/adm-training-data/adm-head-train.tar -C data      # ADM-Head-4M data: panels.jsonl, states.jsonl, features/
 ```
 
-- ADM-Head-4M: `python web/scripts/train_adm_head.py --extra-only --d-model 128 --extra-panels data/adm-head-train/panels.jsonl
+- ADM-Head-4M: `python web/scripts/train_adm_head.py --extra-only --d-model 128 --n-heads 4 --extra-panels data/adm-head-train/panels.jsonl
   --extra-states data/adm-head-train/states.jsonl --extra-features data/adm-head-train/features --output runs/adm-head`.
 - To collect new data: plan jobs with `scripts/lookahead/collection_plans/build_p16_masters.py`, collect with
   `scripts/lookahead/launch.sbatch` (runs `collect.py`), label with `scripts/label_lookahead.py`.

@@ -31,7 +31,7 @@ agreement on the extra panels' own validation split (tasks of our test split exc
 earlier-data head did. Our test states are only scored, and only when --data is given. ADM-Head-4M from the released
 data (`adm-head-train/`, already free of test tasks):
 
-  train_adm_head.py --extra-only --d-model 128 --extra-panels D/panels.jsonl --extra-states D/states.jsonl \
+  train_adm_head.py --extra-only --d-model 128 --n-heads 4 --extra-panels D/panels.jsonl --extra-states D/states.jsonl \
                     --extra-features D/features --output O
 """
 import argparse
@@ -212,6 +212,8 @@ def main():
     ap.add_argument("--readout", choices=("linear", "pointer"), default="linear")
     ap.add_argument("--d-model", type=int, default=512, help="head width: 128 = ADM-Head-4M (4.4M parameters), "
                     "512 = the 22.6M ablation heads")
+    ap.add_argument("--n-heads", type=int, default=8, help="attention heads per layer (4 for ADM-Head-4M; the parameter "
+                    "count does not depend on it)")
     ap.add_argument("--loss", choices=("softce", "bce", "advmse", "binom"), default="softce",
                     help="advmse: centred score vs advantage (rate minus the state's mean rate); binom: per-candidate BCE "
                          "on the success rate, weighted by valid draws (both need --source outcome_rate)")
@@ -308,7 +310,7 @@ def main():
     torch.manual_seed(args.seed); rng = random.Random(args.seed)
     width = (extra_s if extra_s is not None else state[test_ids[0]]).shape[-1]
     config = HeadConfig(hidden_size=width // len(layers), layers=layers,
-                        pools=("thought_mean", "action_mean", "last"), d_model=args.d_model, depth=2, dropout=0.1,
+                        pools=("thought_mean", "action_mean", "last"), d_model=args.d_model, n_heads=args.n_heads, depth=2, dropout=0.1,
                         listwise=args.interaction == "joint", interaction=args.interaction, scorer=args.scorer,
                         mlp_depth=args.mlp_depth, mlp_width=args.mlp_width, readout=args.readout)
     head = CandidateSetHead(config)
@@ -354,7 +356,7 @@ def main():
     head.eval()
     tau = args.tau if args.source == "outcome_soft" else None
     res = dict(source=args.source, tau=tau, interaction=args.interaction, scorer=args.scorer, loss=args.loss,
-               d_model=args.d_model, mlp_depth=args.mlp_depth, mlp_width=args.mlp_width, readout=args.readout,
+               d_model=args.d_model, n_heads=args.n_heads, mlp_depth=args.mlp_depth, mlp_width=args.mlp_width, readout=args.readout,
                train_view=args.train_view, train_frac=args.train_frac, seed=args.seed, params=params,
                train_states=len(train_ids), extra=extra_info, train_tasks=len({rec[s]["task_id"] for s in train_ids}),
                extra_only=args.extra_only, extra_max_states=args.extra_max_states, extra_subset_seed=args.extra_subset_seed,
