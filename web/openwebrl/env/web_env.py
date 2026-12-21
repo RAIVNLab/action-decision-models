@@ -257,12 +257,10 @@ class WebEnv(BaseEnv):
         Returns:
             float: Evaluation score between 0 and 1
         """
-        action_list = kwargs["actions"]
-        evaluator = webarena_evaluator_router(self.task_config)
-        score = evaluator(
-            action_list=action_list, task_config=self.task_config, page=self.page
-        )
-        return score
+        # The WebArena programmatic evaluators are not part of this release; ADM evaluation scores
+        # trajectories with the LLM judge in openwebrl.adm.web_eval.
+        raise NotImplementedError(
+            "WebArena evaluators are not included; use openwebrl.adm.web_eval for judged evaluation")
 
     def evaluate(self, **kwargs) -> float:
         """
